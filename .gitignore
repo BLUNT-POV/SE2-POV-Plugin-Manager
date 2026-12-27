@@ -10,7 +10,7 @@ Game2Dir.local.props
 # Made by check/check.sh
 /check/run/
 
-# Only on this PC: working notes and the first loading test (not part of the loader)
+# Only on this PC: working notes and the first loading test (not part of the manager)
 /HANDOVER.md
 /Checker/
 /Mods/

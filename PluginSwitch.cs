@@ -6,7 +6,7 @@ using Keen.VRage.Core;
 using Keen.VRage.Core.Plugins;
 using Keen.VRage.Library.Utils;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// Turns plugins on and off while the game runs (user go, 2026-12-25: no relaunching, that is the point of this mod).
@@ -16,7 +16,7 @@ namespace SE2PluginLoader;
 /// </summary>
 internal static class PluginSwitch
 {
-    /// <summary>Extra = not in the game's own plugin list, so the loader disposes it when the game quits.</summary>
+    /// <summary>Extra = not in the game's own plugin list, so the manager disposes it when the game quits.</summary>
     private sealed record Running(IPlugin Plugin, bool Extra);
 
     private static readonly Dictionary<string, Running> On = new(StringComparer.OrdinalIgnoreCase);
@@ -30,24 +30,24 @@ internal static class PluginSwitch
         AppDomain.CurrentDomain.AssemblyResolve += (_, e) => new AssemblyName(e.Name).Name == "0Harmony" ? HarmonyDll() : null;
     }
 
-    /// <summary>The game can hold only one Harmony, and a plugin refuses one that is older than it was built with. So the loader
+    /// <summary>The game can hold only one Harmony, and a plugin refuses one that is older than it was built with. So the manager
     /// brings a new one and loads it before any plugin (user go, 2026-12-25). The copies in the plugin folders are not used.</summary>
     private static void LoadHarmony()
     {
-        string file = Path.Combine(PluginLoader.Home, "0Harmony.dll");
+        string file = Path.Combine(PluginManager.Home, "0Harmony.dll");
         try
         {
             if (HarmonyDll() == null)
                 Assembly.LoadFrom(file);
-            PluginLoader.Write($"Harmony {HarmonyDll()!.GetName().Version} for all plugins.");
+            PluginManager.Write($"Harmony {HarmonyDll()!.GetName().Version} for all plugins.");
         }
         catch (Exception ex)
         {
-            PluginProblems.Add(PluginProblems.ListTitle, "0Harmony.dll is missing or damaged. It belongs next to SE2PluginLoader.dll. Some plugins may not work without it.", ex);
+            PluginProblems.Add(PluginProblems.ListTitle, "0Harmony.dll is missing or damaged. It belongs next to SE2POVPluginManager.dll. Some plugins may not work without it.", ex);
         }
     }
 
-    /// <summary>In plain words when a plugin was built with a newer Harmony than the loader brings, or else null.</summary>
+    /// <summary>In plain words when a plugin was built with a newer Harmony than the manager brings, or else null.</summary>
     internal static string? NeedsNewerHarmony(Exception? error)
     {
         for (; error != null; error = error.InnerException)
@@ -58,11 +58,11 @@ internal static class PluginSwitch
     }
 
     private static string NewerHarmony(Version wanted, Version here) =>
-        $"It needs a newer version of Harmony ({wanted.ToString(3)}) than this Plugin Loader has ({here.ToString(3)}). Look for a newer Plugin Loader.";
+        $"It needs a newer version of Harmony ({wanted.ToString(3)}) than this Plugin Manager has ({here.ToString(3)}). Look for a newer Plugin Manager.";
 
     /// <summary>The same before it is turned on, from its file.</summary>
     internal static string? NeedsNewerHarmony(string dll) =>
-        HarmonyDll()?.GetName().Version is { } here && PluginLoader.HarmonyOf(dll) is { } wanted && wanted > here ? NewerHarmony(wanted, here) : null;
+        HarmonyDll()?.GetName().Version is { } here && PluginManager.HarmonyOf(dll) is { } wanted && wanted > here ? NewerHarmony(wanted, here) : null;
 
     public static bool IsOn(string title) { lock (On) return On.ContainsKey(title); }
 
@@ -122,7 +122,7 @@ internal static class PluginSwitch
         PluginPacks.Take(_host, plugin, title);
         On[title] = new Running(plugin, extra);
         Leftovers.Remove(title);
-        PluginLoader.Write($"{title}: {(gameStart ? "started" : "turned ON")} ({Path.GetFileName(dll)}).");
+        PluginManager.Write($"{title}: {(gameStart ? "started" : "turned ON")} ({Path.GetFileName(dll)}).");
         return true;
     }
 
@@ -136,7 +136,7 @@ internal static class PluginSwitch
         PluginPacks.Drop(plugin);
         _host!.Plugins.Remove(plugin);
         (plugin as IDisposable)?.Dispose();
-        PluginLoader.Write($"{title}: turned OFF ({features} features, {patches} patches taken out{(plugin is IDisposable ? "" : ", it has no way to stop itself")}).");
+        PluginManager.Write($"{title}: turned OFF ({features} features, {patches} patches taken out{(plugin is IDisposable ? "" : ", it has no way to stop itself")}).");
         if (plugin is not IDisposable)
             Leftovers.Add(title);
         return true;
@@ -148,7 +148,7 @@ internal static class PluginSwitch
         lock (On)
             foreach (Running r in On.Values.Where(r => r.Extra))
                 try { (r.Plugin as IDisposable)?.Dispose(); }
-                catch (Exception ex) { PluginLoader.Write("Closing: " + ex.Message); }
+                catch (Exception ex) { PluginManager.Write("Closing: " + ex.Message); }
     }
 
     /// <summary>How many changes the plugin has in the game now (most put them in a few seconds after their start).</summary>
@@ -179,7 +179,7 @@ internal static class PluginSwitch
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int RemovePatches(Assembly assembly)
     {
-        var harmony = new Harmony("se2.pluginloader");
+        var harmony = new Harmony("se2pov.pluginmanager");
         var patches = PatchesOf(assembly);
         foreach (var (target, patch) in patches)
             harmony.Unpatch(target, patch);

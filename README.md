@@ -1,11 +1,11 @@
-# SE2 Plugin Loader
+# SE2-POV Plugin Manager
 
-Space Engineers 2 prototype plugin (`SE2PluginLoader.dll`) that turns your other plugins on and off from the main menu,
+A plugin loader for Space Engineers 2: a prototype plugin (`SE2POVPluginManager.dll`) that turns your other plugins on and off from the main menu,
 without restarting the game.
 
 - **My plugins**: tick the plugins you want, press **Apply**, and play.
 - **Find plugins**: the public [Space Engineers 2 plugin list](https://github.com/BLUNT-POV/SE2-Plugin-List), to search and sort in the game.
-- **One launch option**: Steam only needs to know the loader. It starts your other plugins.
+- **One launch option**: Steam only needs to know the manager. It starts your other plugins.
 - **Clear messages**: every plugin says On, Off or Failed, and why.
 
 It is for plugins only, not for mods. It never downloads or installs a plugin for you.
@@ -17,23 +17,28 @@ Engineers 2 with the same access to your PC as any program you start, and it is 
 checked by anyone. Only run it if you trust the person who gave you this zip, and back up any
 save you care about first.
 
-The same goes for every plugin you start with it. The loader does not check plugins for you. Scan every download for
+The same goes for every plugin you start with it. The manager does not check plugins for you. Scan every download for
 viruses and threats before you use it.
 
 ## Try it
 
-**Download:** [SE2-Plugin-Loader_v1.0-test1.zip](https://github.com/BLUNT-POV/SE2-Plugin-Loader/releases/download/v1.0-test1/SE2-Plugin-Loader_v1.0-test1.zip)
+**Download:** [SE2-POV-Plugin-Manager_v1.0-test2.zip](https://github.com/BLUNT-POV/SE2-Plugin-Loader/releases/download/v1.0-test2/SE2-POV-Plugin-Manager_v1.0-test2.zip)
 
 This is a test version. Tell me what you find on the [Issues page](https://github.com/BLUNT-POV/SE2-Plugin-Loader/issues). If a
 plugin says **Failed**, click the text, press **Copy** and paste the report there. Everyone can read it: it shows your plugins
 folder and the plugins you have on, but not your Windows user name.
 
-1. Unzip the loader into a folder of its own. Keep `0Harmony.dll` in the same folder as `SE2PluginLoader.dll`; the loader needs both.
+1. Unzip the manager into a folder of its own. Keep `0Harmony.dll` in the same folder as `SE2POVPluginManager.dll`; the manager needs both.
 2. Right-click Space Engineers 2 in your Steam Library > Properties > Launch Options, and add
-   `-plugins:"[your loader folder]\SE2PluginLoader.dll"`, with the path of your own folder.
-   Take out any other plugins you have there. The loader starts them from now on.
-3. Start the game. In the main menu, press the folder button beside Workshop.
+   `-plugins:"[your manager folder]\SE2POVPluginManager.dll"`, with the path of your own folder.
+   Take out any other plugins you have there. The manager starts them from now on.
+3. Start the game. In the main menu, press **Plugin Manager** beside Workshop.
 4. Press **Choose folder** and pick the folder where you keep your plugins. It can be any folder, on any drive.
+
+### If you have the test version v1.0-test1
+
+It was called SE2 Plugin Loader. Quit the game, delete `SE2PluginLoader.dll` and put the new files in the same folder. Then change
+the file name in your Steam launch options to `SE2POVPluginManager.dll`. In the same folder, your plugins folder and your ticks are kept.
 
 ## What it does
 
@@ -51,12 +56,12 @@ folder and the plugins you have on, but not your Windows user name.
 | **On** / **Off** | The plugin is on or off. |
 | **Failed**, in red | It could not be turned on or off. Click the text to see why. |
 | Turned off. Parts of it may stay on until you quit the game. | The plugin has no way to stop itself. Quit the game to be sure all of it is gone. |
-| It needs a newer version of Harmony | The plugin needs a newer Harmony than this loader has. Look for a newer Plugin Loader. |
+| It needs a newer version of Harmony | The plugin needs a newer Harmony than this Plugin Manager has. Look for a newer Plugin Manager. |
 | Update available | The plugin list has a newer version. Click to open the author's page. |
 | Older file, may not work with the current game version. | Your version is more than 6 months old. |
 
 - **When a plugin fails**, a window tells you what went wrong. **Copy** takes a report with everything the author needs.
-  Your Windows user name is taken out of it. If the author's GitHub page is known, the loader can open its Issues page
+  Your Windows user name is taken out of it. If the author's GitHub page is known, the manager can open its Issues page
   for you. Nothing is sent by itself.
 
 ### Find plugins
@@ -72,7 +77,7 @@ folder and the plugins you have on, but not your Windows user name.
 
 - **Plugins that add blocks:** if you save a world while such a plugin is off, its blocks are gone from that save for good.
 - A plugin may keep parts of itself on until you quit the game. The list tells you when it has no way to stop itself.
-- All plugins share the Harmony that comes with the loader (2.4.3).
+- All plugins share the Harmony that comes with the manager (2.4.3).
 - The game does not like Harmony, which many plugins use. When you quit, it can start its crash reporter because of that,
   even though nothing crashed.
 - The update text works only when the plugin's folder still has the name of its zip.
@@ -92,7 +97,7 @@ update texts. The author's page opens in your own browser, only when you click i
 
 ## Logs
 
-- Plugin Loader: `PluginLoader.log`, next to `SE2PluginLoader.dll`
+- SE2-POV Plugin Manager: `PluginManager.log`, next to `SE2POVPluginManager.dll`
 - Game: `%APPDATA%\SpaceEngineers2\Temp\Logs\` (search for "Plugin NOT loaded" if nothing happens)
 
 ## License
@@ -106,4 +111,4 @@ Uses [Harmony](https://github.com/pardeike/Harmony) (`0Harmony.dll`), MIT licenc
 
 ## Build from source
 
-`run-game.ps1` builds the loader, puts a copy in `Deploy` and launches the game. `run-game.ps1 -NoLaunch` only builds.
+`run-game.ps1` builds the manager, puts a copy in `Deploy` and launches the game. `run-game.ps1 -NoLaunch` only builds.

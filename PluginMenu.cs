@@ -17,10 +17,10 @@ using Keen.VRage.Library.Utils;
 using Keen.VRage.UI.EngineComponents;
 using Keen.VRage.UI.Screens;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
-/// Step 2 (user go, 2026-12-25): the yellow folder button on the main menu beside Workshop, with the word Plugins, which opens
+/// Step 2 (user go, 2026-12-25): the yellow folder button on the main menu beside Workshop, with the words Plugin Manager, which opens
 /// the tick list. The only file here that touches the game's menu. If a game update breaks it, the ticked plugins still start.
 /// </summary>
 internal static class PluginMenu
@@ -45,7 +45,7 @@ internal static class PluginMenu
         catch (Exception ex)
         {
             Interlocked.Exchange(ref _wait, null)?.Dispose();
-            PluginLoader.Write("Menu button NOT possible: " + ex);
+            PluginManager.Write("Menu button NOT possible: " + ex);
         }
     }
 
@@ -62,7 +62,7 @@ internal static class PluginMenu
         // In case the menu was already on screen.
         foreach (GameMenu menu in Window()!.GetVisualDescendants().OfType<GameMenu>().ToList())
             Watch(menu);
-        PluginLoader.Write("Menu: waiting for the main menu.");
+        PluginManager.Write("Menu: waiting for the main menu.");
     }
 
     /// <summary>The game empties and refills the button column every time the menu shows, so add ours after every refill.</summary>
@@ -73,7 +73,7 @@ internal static class PluginMenu
         StackPanel? column = menu.GetVisualDescendants().OfType<StackPanel>().FirstOrDefault(p => p.Name == "PART_ButtonsPanel");
         if (column == null)
         {
-            PluginLoader.Write("Menu button NOT added: the button column was not found.");
+            PluginManager.Write("Menu button NOT added: the button column was not found.");
             return;
         }
         if (Watched.TryAdd(column, column))
@@ -90,7 +90,7 @@ internal static class PluginMenu
         AddButton(menu, column);
     }
 
-    private const double ButtonWidth = 220;   // the folder and the word Plugins (user 2026-12-25)
+    private const double ButtonWidth = 340;   // the folder and the words Plugin Manager (user 2026-12-27; was Plugins, 220)
     private static bool _logged;
 
     private static void AddButton(GameMenu menu, StackPanel column)
@@ -104,7 +104,7 @@ internal static class PluginMenu
 
         var folder = new Button
         {
-            Name = "PluginLoaderButton",
+            Name = "PluginManagerButton",
             Classes = { "Menu", "FixedSize" },   // the menu's own look, for a small button
             Width = ButtonWidth,
             Height = 67,
@@ -115,7 +115,7 @@ internal static class PluginMenu
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 10,
-                Children = { FolderIcon(), new Avalonia.Controls.Primitives.AccessText { Text = "Plugins", VerticalAlignment = VerticalAlignment.Center } },
+                Children = { FolderIcon(), new Avalonia.Controls.Primitives.AccessText { Text = "Plugin Manager", VerticalAlignment = VerticalAlignment.Center } },
             },
             HorizontalAlignment = HorizontalAlignment.Left,
             // Right of Workshop, sticking out of the column: the column keeps its width, so nothing else in the menu moves.
@@ -131,7 +131,7 @@ internal static class PluginMenu
         if (_logged)
             return;
         _logged = true;
-        PluginLoader.Write("Menu: folder button added beside Workshop.");
+        PluginManager.Write("Menu: folder button added beside Workshop.");
     }
 
     /// <summary>UI thread. Shows what went wrong since the last time, if anything did.</summary>
@@ -145,25 +145,25 @@ internal static class PluginMenu
     {
         PluginProblemScreen.Next = problems;
         EngineComponent.Get<UIEngineComponent>().ScreenManager.CreateAndAddScreen<PluginProblemScreen>(new PluginListModel());
-        PluginLoader.Write($"Problem window opened: {string.Join(", ", problems.Select(p => p.Title))}.");
+        PluginManager.Write($"Problem window opened: {string.Join(", ", problems.Select(p => p.Title))}.");
     }
 
     private static void OpenList()
     {
         IScreenManager screens = EngineComponent.Get<UIEngineComponent>().ScreenManager;
         screens.CreateAndAddScreen<PluginListScreen>(new PluginListModel());
-        PluginLoader.Write("Menu: plugin list opened.");
+        PluginManager.Write("Menu: plugin list opened.");
     }
 
     /// <summary>UI thread. Saves the ticks, turns the plugins on and off on the engine thread, and reports back on the UI
     /// thread once the new ones have put their changes in the game (or after 10 seconds).</summary>
-    internal static void Apply(List<(PluginLoader.Found Plugin, bool On)> wanted, Action done)
+    internal static void Apply(List<(PluginManager.Found Plugin, bool On)> wanted, Action done)
     {
         foreach (var w in wanted)
             PluginProblems.Clear(w.Plugin.Title);
         try
         {
-            PluginLoader.SaveTicks(wanted.Select(w => (w.Plugin.Title, w.On)));
+            PluginManager.SaveTicks(wanted.Select(w => (w.Plugin.Title, w.On)));
         }
         catch (Exception ex)
         {
@@ -217,7 +217,7 @@ internal static class PluginMenu
             if (!ready && ++tries < 20)
                 return true;
             if (started.Count > 0)
-                PluginLoader.Write($"Apply: {string.Join(", ", started)} {(ready ? "ready" : "made no changes to the game yet")}.");
+                PluginManager.Write($"Apply: {string.Join(", ", started)} {(ready ? "ready" : "made no changes to the game yet")}.");
             done();
             return false;
         }, TimeSpan.FromSeconds(0.5));
@@ -248,7 +248,7 @@ internal static class PluginMenu
     internal static void Guard(string what, Action action)
     {
         try { action(); }
-        catch (Exception ex) { PluginLoader.Write($"Menu ({what}) error: {ex}"); }
+        catch (Exception ex) { PluginManager.Write($"Menu ({what}) error: {ex}"); }
     }
 }
 

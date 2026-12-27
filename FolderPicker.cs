@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Avalonia.Threading;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// Windows' own folder search, for the Choose folder button (user go, 2026-12-25): every player picks their own Plugins folder,
@@ -23,7 +23,7 @@ internal static class FolderPicker
             try { picked = Ask(start); }
             catch (Exception ex) { error = ex; }
             Dispatcher.UIThread.Post(() => PluginMenu.Guard("folder", () => done(picked, error)));
-        }) { IsBackground = true, Name = "PluginLoader folder search" };
+        }) { IsBackground = true, Name = "PluginManager folder search" };
         thread.SetApartmentState(ApartmentState.STA);   // Windows' folder search needs this
         thread.Start();
     }

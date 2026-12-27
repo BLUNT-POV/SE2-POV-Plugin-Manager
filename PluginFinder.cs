@@ -8,7 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// The "Find plugins" tab (user go, 2026-12-25): the user's public list, alphabetical, a scrolling list; a click on a plugin shows its
@@ -103,9 +103,9 @@ internal sealed class PluginFinder
             {
                 using var web = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 5_000_000 };
                 list = Read(await web.GetStringAsync(Address).ConfigureAwait(false));
-                PluginLoader.Write($"Find plugins: list read, {list.Count} plugins.");
+                PluginManager.Write($"Find plugins: list read, {list.Count} plugins.");
             }
-            catch (Exception ex) { PluginLoader.Write("Find plugins: the list could not be read. " + ex.GetBaseException().Message); }
+            catch (Exception ex) { PluginManager.Write("Find plugins: the list could not be read. " + ex.GetBaseException().Message); }
             Dispatcher.UIThread.Post(() => PluginMenu.Guard("find", () =>
             {
                 if (list != null)
@@ -315,7 +315,7 @@ internal sealed class PluginFinder
             note.Text = "The page did not open. Its address: " + p.Page;
             Process.Start(new ProcessStartInfo(p.Page!) { UseShellExecute = true });
             note.Text = "The page is open in your browser.";
-            PluginLoader.Write($"Find plugins: opened {p.Page}.");
+            PluginManager.Write($"Find plugins: opened {p.Page}.");
         });
         var text = new StackPanel
         {

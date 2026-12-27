@@ -3,22 +3,22 @@ using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using Keen.VRage.Core.Plugins;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
-/// SE2 Plugin Loader (user go, 2026-12-23): starts the ticked plugins from the Plugins folder each player chooses
+/// SE2-POV Plugin Manager (user go, 2026-12-23): starts the ticked plugins from the Plugins folder each player chooses
 /// (no default folder: user, 2026-12-25). The choice: folder.txt next to this DLL.
 /// 0Harmony.dll next to this DLL is used by all plugins (PluginSwitch.cs).
 /// One plugin per folder, unzipped as downloaded: Plugins\GPS HUD Control\SE2GPSControl.dll.
 /// The tick list is on the main menu (PluginMenu.cs). A new plugin starts unticked: adding is not running. Ticks: ticked.txt.
 /// Ticked plugins start with the game, the same way as with -plugins:. Apply in the list turns them on and off (PluginSwitch.cs).
-/// Log: PluginLoader.log next to this DLL.
+/// Log: PluginManager.log next to this DLL.
 /// </summary>
-public class PluginLoader : IPlugin, IDisposable
+public class PluginManager : IPlugin, IDisposable
 {
-    internal static readonly string Home = Path.GetDirectoryName(typeof(PluginLoader).Assembly.Location)!;
+    internal static readonly string Home = Path.GetDirectoryName(typeof(PluginManager).Assembly.Location)!;
 
-    public PluginLoader(PluginHost host)
+    public PluginManager(PluginHost host)
     {
         // Nothing here may escape: an exception would stop the game from starting.
         try { LoadAll(host); }
@@ -178,7 +178,7 @@ public class PluginLoader : IPlugin, IDisposable
     /// <summary>This run's lines of the log, the newest ones if there are many.</summary>
     internal static List<string> LogOfThisRun(int most)
     {
-        string[] all = File.ReadAllLines(Path.Combine(Home, "PluginLoader.log"));
+        string[] all = File.ReadAllLines(Path.Combine(Home, "PluginManager.log"));
         int start = Array.FindLastIndex(all, l => l.Contains($"--- Game start, process {Environment.ProcessId}."));
         return all.Skip(Math.Max(0, start)).TakeLast(most).ToList();
     }
@@ -187,7 +187,7 @@ public class PluginLoader : IPlugin, IDisposable
     {
         try
         {
-            string log = Path.Combine(Home, "PluginLoader.log");
+            string log = Path.Combine(Home, "PluginManager.log");
             if (File.Exists(log) && new FileInfo(log).Length > 500_000)
                 File.Delete(log);
             File.AppendAllText(log, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}  {text}{Environment.NewLine}");

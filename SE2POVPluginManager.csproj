@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <!-- Only the loader itself: Checker\ and Mods\ here belong to the step 0a test. -->
+    <!-- Only the manager itself: Checker\ and Mods\ here belong to the step 0a test. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- No paths of this PC in the DLL. -->
     <Deterministic>true</Deterministic>
@@ -14,10 +14,10 @@
   </PropertyGroup>
   <Import Project="Game2Dir.local.props" Condition="'$(Game2Dir)' == '' and Exists('Game2Dir.local.props')" />
   <ItemGroup>
-    <Compile Include="PluginLoader.cs;PluginMenu.cs;PluginWindow.cs;PluginFinder.cs;FolderPicker.cs;PluginSwitch.cs;PluginPacks.cs;PluginProblems.cs" />
+    <Compile Include="PluginManager.cs;PluginMenu.cs;PluginWindow.cs;PluginFinder.cs;FolderPicker.cs;PluginSwitch.cs;PluginPacks.cs;PluginProblems.cs" />
     <!-- Only for the folder search. Part of the .NET the game itself asks for. -->
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
-    <!-- Harmony 2.4.3 for .NET 9, from NuGet (Lib.Harmony, MIT). Shipped with the loader, for all plugins. -->
+    <!-- Harmony 2.4.3 for .NET 9, from NuGet (Lib.Harmony, MIT). Shipped with the manager, for all plugins. -->
     <Reference Include="0Harmony"><HintPath>lib\0Harmony.dll</HintPath><Private>true</Private></Reference>
     <Reference Include="VRage.Core;VRage.Library;VRage.DCS;VRage.Input;VRage.UI;VRage.UI.Shared;Game2.Client;Game2.Simulation;Avalonia.Base;Avalonia.Controls;SixLabors.ImageSharp">
       <HintPath>$(Game2Dir)\%(Identity).dll</HintPath>

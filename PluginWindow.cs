@@ -11,7 +11,7 @@ using Keen.VRage.UI.Screens;
 using SixLabors.ImageSharp.Processing;
 using Pixels = SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32>;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// The full-size Plugins window in the style of the game's Workshop (user go, 2026-12-25): a scrolling list, one line per installed
@@ -26,7 +26,7 @@ public sealed class PluginListScreen : ScreenView
     /// <summary>Every second line a little lighter.</summary>
     internal static IBrush Stripe(int line) => line % 2 == 0 ? Even : Odd;
 
-    private sealed record Card(PluginLoader.Found Plugin, Border View, CheckBox Box, Action ShowState, Action<PluginFinder.News?> SetNews);
+    private sealed record Card(PluginManager.Found Plugin, Border View, CheckBox Box, Action ShowState, Action<PluginFinder.News?> SetNews);
 
     private const string Help = "New plugin? Unzip it into its own folder in there, open this window again, tick it and press Apply.";
 
@@ -48,8 +48,8 @@ public sealed class PluginListScreen : ScreenView
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        List<PluginLoader.Found> plugins = PluginLoader.Scan();
-        HashSet<string> ticked = PluginLoader.ReadTicks();
+        List<PluginManager.Found> plugins = PluginManager.Scan();
+        HashSet<string> ticked = PluginManager.ReadTicks();
         List<Card> cards = plugins.Select(p => MakeCard(p, ticked.Contains(p.Title), () => note.Text = "Not applied yet. Press Apply.")).ToList();
         if (say == null && cards.Count > 0)
             note.Text = Help;
@@ -90,22 +90,22 @@ public sealed class PluginListScreen : ScreenView
         choose.Click += (_, _) => PluginMenu.Guard("choose folder", () =>
         {
             choose.IsEnabled = false;   // one search at a time
-            FolderPicker.Open(PluginLoader.Folder, (picked, error) =>
+            FolderPicker.Open(PluginManager.Folder, (picked, error) =>
             {
                 choose.IsEnabled = true;
                 if (error != null)
                 {
-                    PluginLoader.Write("Folder search FAILED: " + error);
+                    PluginManager.Write("Folder search FAILED: " + error);
                     note.Text = "The folder search could not be opened.";
                 }
                 else if (picked != null && Path.GetPathRoot(picked) == picked)
                     note.Text = "That is a whole drive. Choose or make a folder on it.";
                 else if (picked != null)
                 {
-                    bool saved = PluginLoader.SetFolder(picked);
+                    bool saved = PluginManager.SetFolder(picked);
                     Content = Build((saved ? "Folder saved." : "The folder could not be saved, so it only counts until you quit the game.")
                         + (PluginSwitch.AnyOn ? " Plugins that are already on keep running until you quit the game." : "")
-                        + (PluginLoader.Scan().Count > 0 ? " Tick the plugins you want, then press Apply." : ""));
+                        + (PluginManager.Scan().Count > 0 ? " Tick the plugins you want, then press Apply." : ""));
                 }
             });
         });
@@ -115,7 +115,7 @@ public sealed class PluginListScreen : ScreenView
             Control icon = PluginMenu.FolderIcon(1.6);
             icon.Margin = new Thickness(26, 0, 12, 0);
             icon.VerticalAlignment = VerticalAlignment.Center;
-            var path = new TextBlock { Text = PluginLoader.Folder, FontSize = 17, Foreground = white, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+            var path = new TextBlock { Text = PluginManager.Folder, FontSize = 17, Foreground = white, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*,Auto"), Children = { search, icon, path, choose } };
             for (int i = 0; i < row.Children.Count; i++)
                 Grid.SetColumn(row.Children[i], i);
@@ -180,7 +180,7 @@ public sealed class PluginListScreen : ScreenView
         findTab.Click += (_, _) => PluginMenu.Guard("find plugins", () => { Show(find: true); finder.Open(); });
         Show(find: false);
 
-        var heading = new TextBlock { Text = "Plugins", FontSize = 28, Foreground = white, Margin = new Thickness(0, 0, 28, 0), VerticalAlignment = VerticalAlignment.Center };
+        var heading = new TextBlock { Text = "Plugin Manager", FontSize = 28, Foreground = white, Margin = new Thickness(0, 0, 28, 0), VerticalAlignment = VerticalAlignment.Center };
         var top = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -219,7 +219,7 @@ public sealed class PluginListScreen : ScreenView
     /// (user go on the preview, 2026-12-25).</summary>
     private static StackPanel Welcome(Button choose, IBrush white, IBrush grey)
     {
-        string? folder = PluginLoader.Folder;
+        string? folder = PluginManager.Folder;
         (string title, string text) = folder == null ? ("Choose your Plugins folder", "It can be any folder, on any drive. Your plugins go in there from now on.")
             : !Directory.Exists(folder) ? ("Your Plugins folder can't be found", folder + "\nConnect its drive, or choose another folder.")
             : ("No plugins in this folder yet", folder + "\nUnzip each plugin into its own folder in there, then open this window again.");
@@ -308,7 +308,7 @@ public sealed class PluginListScreen : ScreenView
         return button;
     }
 
-    private static Card MakeCard(PluginLoader.Found p, bool ticked, Action changed)
+    private static Card MakeCard(PluginManager.Found p, bool ticked, Action changed)
     {
         var white = new SolidColorBrush(Colors.White);
         var grey = new SolidColorBrush(Color.FromRgb(170, 178, 188));
@@ -409,7 +409,7 @@ public sealed class PluginListScreen : ScreenView
     private static void OpenPage(string page)
     {
         Process.Start(new ProcessStartInfo(page) { UseShellExecute = true });
-        PluginLoader.Write($"Update notice: opened {page}.");
+        PluginManager.Write($"Update notice: opened {page}.");
     }
 
     /// <summary>picture.png or picture.jpg in the plugin's folder, or else the yellow folder. Same width, so the names line up.</summary>
@@ -418,11 +418,11 @@ public sealed class PluginListScreen : ScreenView
         Control? shown = null;
         try
         {
-            string? file = new[] { "picture.png", "picture.jpg" }.Select(n => Path.Combine(PluginLoader.Folder!, title, n)).FirstOrDefault(File.Exists);
+            string? file = new[] { "picture.png", "picture.jpg" }.Select(n => Path.Combine(PluginManager.Folder!, title, n)).FirstOrDefault(File.Exists);
             if (file != null)
                 shown = new Image { Source = Load(file), Stretch = Stretch.Fill };
         }
-        catch (Exception ex) { PluginLoader.Write($"{title}: its picture could not be shown. {ex.Message}"); }
+        catch (Exception ex) { PluginManager.Write($"{title}: its picture could not be shown. {ex.Message}"); }
         if (shown == null)
         {
             shown = PluginMenu.FolderIcon(1.6);

@@ -7,7 +7,7 @@ static class P {
  static void Ok(string w,bool b){ Console.WriteLine((b?"PASS ":"FAIL ")+w); if(!b)bad++; }
  static void Wait(Func<bool> f){ var t=DateTime.Now; while(!f()&&(DateTime.Now-t).TotalSeconds<25){ Dispatcher.UIThread.RunJobs(); Thread.Sleep(50);} Dispatcher.UIThread.RunJobs(); }
  static void Find(Control c,Window win,Assembly asm,int w,int h){
-  var F=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public; var pf=asm.GetType("SE2PluginLoader.PluginFinder")!; var addr=pf.GetField("Address",F)!; var real=Real; Wait(()=>pf.GetField("_waiting",F)!.GetValue(null)==null);
+  var F=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public; var pf=asm.GetType("SE2POVPluginManager.PluginFinder")!; var addr=pf.GetField("Address",F)!; var real=Real; Wait(()=>pf.GetField("_waiting",F)!.GetValue(null)==null);
   IEnumerable<T> Vis<T>() where T:Control => c.GetVisualDescendants().OfType<T>().Where(x=>x.IsEffectivelyVisible);
   StackPanel? Wall()=>Vis<ScrollViewer>().Select(x=>(x.Content as Panel)?.Children.OfType<StackPanel>().FirstOrDefault()).FirstOrDefault(x=>x!=null); StackPanel Rows()=>Wall()!;
   bool Says(string s)=>Vis<TextBlock>().Any(t=>(t.Text??"").Contains(s));
@@ -55,17 +55,17 @@ static class P {
  }
  public static void Run(string home){
   AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=true}).SetupWithoutStarting();
-  var asm=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(home,"SE2PluginLoader.dll")));
+  var asm=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(home,"SE2POVPluginManager.dll")));
   var F=BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public;
   var plug=Path.Combine(home,"Plugins");
   // pictures: a wide, a tall and a broken one
   void Pic(string t,int w,int h,string n="picture.png"){ using var i=new SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32>(w,h,new SixLabors.ImageSharp.PixelFormats.Rgba32(200,90,40,255)); using var s=File.Create(Path.Combine(plug,t,n)); i.Save(s,new SixLabors.ImageSharp.Formats.Png.PngEncoder()); }
-  var pfi=asm.GetType("SE2PluginLoader.PluginFinder")!; var addr0=pfi.GetField("Address",F)!; Real=(string)addr0.GetValue(null)!; addr0.SetValue(null,"http://127.0.0.1:9/none");
+  var pfi=asm.GetType("SE2POVPluginManager.PluginFinder")!; var addr0=pfi.GetField("Address",F)!; Real=(string)addr0.GetValue(null)!; addr0.SetValue(null,"http://127.0.0.1:9/none");
   // Choose folder: first start without a folder, then the search's answers. The rest of the check uses the folder chosen here.
   Directory.CreateDirectory(Path.Combine(home,"Empty")); var txt=Path.Combine(home,"folder.txt"); File.Delete(txt); plug=Path.GetFullPath(plug);
-  var pl=asm.GetType("SE2PluginLoader.PluginLoader")!; var ask=asm.GetType("SE2PluginLoader.FolderPicker")!.GetField("Ask",F)!; void Forget()=>pl.GetField("_folder",F)!.SetValue(null,null);
+  var pl=asm.GetType("SE2POVPluginManager.PluginManager")!; var ask=asm.GetType("SE2POVPluginManager.FolderPicker")!.GetField("Ask",F)!; void Forget()=>pl.GetField("_folder",F)!.SetValue(null,null);
   typeof(Design).GetProperty("IsDesignMode",F)!.SetValue(null,true); Forget();
-  { var cs=(ContentControl)Activator.CreateInstance(asm.GetType("SE2PluginLoader.PluginListScreen")!)!; var c0=(Control)cs.Content!; bool Says(string s)=>((Control)cs.Content!).GetLogicalDescendants().OfType<TextBlock>().Any(t=>t.IsVisible&&(t.Text??"").Contains(s)); Button B(string n)=>((Control)cs.Content!).GetLogicalDescendants().OfType<Button>().Single(b=>b.Content as string==n);
+  { var cs=(ContentControl)Activator.CreateInstance(asm.GetType("SE2POVPluginManager.PluginListScreen")!)!; var c0=(Control)cs.Content!; bool Says(string s)=>((Control)cs.Content!).GetLogicalDescendants().OfType<TextBlock>().Any(t=>t.IsVisible&&(t.Text??"").Contains(s)); Button B(string n)=>((Control)cs.Content!).GetLogicalDescendants().OfType<Button>().Single(b=>b.Content as string==n);
     int Boxes()=>((Control)cs.Content!).GetLogicalDescendants().OfType<CheckBox>().Count();
     void Pick(Func<string?,string?> f){ bool answered=false; ask.SetValue(null,(Func<string?,string?>)(s=>{try{return f(s);}finally{answered=true;}})); B("Choose folder").RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Wait(()=>answered); Thread.Sleep(100); Dispatcher.UIThread.RunJobs(); }
     Ok("no folder yet: asks for one, no default",Says("Choose your Plugins folder")&&Boxes()==0&&!B("Apply").IsVisible&&!File.Exists(txt));
@@ -73,22 +73,22 @@ static class P {
     Pick(_=>throw new Exception("test")); Ok("search fails: says so",Says("could not be opened")&&B("Choose folder").IsEnabled);
     Pick(_=>Path.GetPathRoot(plug)); Ok("a whole drive is refused",Says("whole drive")&&!File.Exists(txt));
     Pick(_=>plug); Ok("folder chosen: shown, saved, plugins listed at once",Says(plug)&&Says("Folder saved.")&&File.ReadAllText(txt).Trim()==plug&&Boxes()==Directory.GetDirectories(plug).Length&&B("Apply").IsEnabled);
-    { var again=(ContentControl)Activator.CreateInstance(asm.GetType("SE2PluginLoader.PluginListScreen")!)!; Ok("help line at the bottom",((Control)again.Content!).GetLogicalDescendants().OfType<TextBlock>().Any(t=>t.Text=="New plugin? Unzip it into its own folder in there, open this window again, tick it and press Apply.")); }
+    { var again=(ContentControl)Activator.CreateInstance(asm.GetType("SE2POVPluginManager.PluginListScreen")!)!; Ok("help line at the bottom",((Control)again.Content!).GetLogicalDescendants().OfType<TextBlock>().Any(t=>t.Text=="New plugin? Unzip it into its own folder in there, open this window again, tick it and press Apply.")); }
     void Middle(string w){ var c1=(Control)cs.Content!; cs.Content=null; var win=new Window{Width=1920,Height=1080,Content=c1}; win.Show(); Dispatcher.UIThread.RunJobs(); var b=c1.GetVisualDescendants().OfType<Button>().Single(x=>x.Content as string=="Choose folder"); var box=(Control)b.Parent!; var p=box.TranslatePoint(new Point(box.Bounds.Width/2,box.Bounds.Height/2),win)!.Value; Console.WriteLine($"-- block {box.Bounds.Size} middle at {p}"); Ok(w+": block in the middle",Math.Abs(p.X-960)<2&&Math.Abs(p.Y-540)<12&&box.IsEffectivelyVisible); win.Content=null; win.Close(); cs.Content=c1; }
     string? from=null; Pick(s=>{from=s;return Path.GetFullPath(Path.Combine(home,"Empty"));}); Ok("changed: search starts in the old folder, empty one says so",from==plug&&Boxes()==0&&Says("No plugins in this folder yet")); Middle("empty folder");
     var gone=Path.GetFullPath(Path.Combine(home,"Gone")); Pick(_=>gone); Ok("folder gone: says so, not made again",Says("can't be found")&&Says(gone)&&!Directory.Exists(gone)); Middle("folder gone");
     Pick(_=>plug); Forget(); Ok("next game start: same folder",(string?)pl.GetProperty("Folder",F)!.GetValue(null)==plug); }
   var dirs=Directory.GetDirectories(plug).Select(Path.GetFileName).ToList(); Pic(dirs[0]!,1920,1080); Pic(dirs[1]!,300,900);
   File.WriteAllText(Path.Combine(plug,dirs[2]!,"picture.png"),"not a picture");
-  var pp=asm.GetType("SE2PluginLoader.PluginProblems")!; pp.GetMethod("Add",F)!.Invoke(null,new object?[]{dirs[2],"test problem",null});
+  var pp=asm.GetType("SE2POVPluginManager.PluginProblems")!; pp.GetMethod("Add",F)!.Invoke(null,new object?[]{dirs[2],"test problem",null});
   typeof(Design).GetProperty("IsDesignMode",F)!.SetValue(null,true);
-  { var b=(Button)asm.GetType("SE2PluginLoader.PluginListScreen")!.GetMethod("MenuButton",F)!.Invoke(null,new object[]{"x"})!; b.Template=new Avalonia.Controls.Templates.FuncControlTemplate<Button>((_,s)=>{var e=new Border{Name="PART_Border",MinHeight=60}; s.Register("PART_Border",e); return e;}); var t=new Window{Width=300,Height=200,Content=b}; t.Show(); Dispatcher.UIThread.RunJobs(); Ok("a button edge that wants 60 fits the lower button",b.GetVisualDescendants().OfType<Border>().First().Bounds.Height==40&&b.Bounds.Height==40); t.Close(); }
+  { var b=(Button)asm.GetType("SE2POVPluginManager.PluginListScreen")!.GetMethod("MenuButton",F)!.Invoke(null,new object[]{"x"})!; b.Template=new Avalonia.Controls.Templates.FuncControlTemplate<Button>((_,s)=>{var e=new Border{Name="PART_Border",MinHeight=60}; s.Register("PART_Border",e); return e;}); var t=new Window{Width=300,Height=200,Content=b}; t.Show(); Dispatcher.UIThread.RunJobs(); Ok("a button edge that wants 60 fits the lower button",b.GetVisualDescendants().OfType<Border>().First().Bounds.Height==40&&b.Bounds.Height==40); t.Close(); }
   // The text on every line, with a list of our own.
   { object Rd(string j)=>pfi.GetMethod("Read",F)!.Invoke(null,new object[]{j})!; string V(string v,string d,string f)=>$$"""{"version":"{{v}}","date":"{{d}}","files":[{"name":"{{f}}"}]}"""; string P(string n,params string[] v)=>$$"""{"name":"{{n}}","page":"https://github.com/a/{{n}}","versions":[{{string.Join(",",v)}}]}"""; string today=DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
     var fake=Rd("{\"plugins\":["+string.Join(",",P("one",V("v1","2025-01-01T00:00:00Z",dirs[0]+".zip"),V("v2",today,"new.zip")),P("two",V("v1","2025-01-01T00:00:00Z",dirs[1]+".zip")),P("same",V("v1","2025-01-01T00:00:00Z",dirs[3]+".zip"),V("v2",today,dirs[3]+".zip")),P("x",V("v1","2025-01-01T00:00:00Z",dirs[5]+".zip")),P("y",V("v1","2025-01-01T00:00:00Z",dirs[5]+".zip")),P("four",V("v1","2025-01-01T00:00:00Z",dirs[2]+".zip"),V("v2",today,"n.zip")))+"]}");
     Wait(()=>pfi.GetField("_waiting",F)!.GetValue(null)==null); pfi.GetField("_list",F)!.SetValue(null,fake); pfi.GetField("_read",F)!.SetValue(null,DateTime.UtcNow);
-    ((HashSet<string>)asm.GetType("SE2PluginLoader.PluginSwitch")!.GetField("Leftovers",F)!.GetValue(null)!).Add(dirs[6]!);
-    var c2=(ContentControl)Activator.CreateInstance(asm.GetType("SE2PluginLoader.PluginListScreen")!)!; var root=(Control)c2.Content!; c2.Content=null; var win=new Window{Width=1920,Height=1080,Content=root}; win.Show(); Dispatcher.UIThread.RunJobs();
+    ((HashSet<string>)asm.GetType("SE2POVPluginManager.PluginSwitch")!.GetField("Leftovers",F)!.GetValue(null)!).Add(dirs[6]!);
+    var c2=(ContentControl)Activator.CreateInstance(asm.GetType("SE2POVPluginManager.PluginListScreen")!)!; var root=(Control)c2.Content!; c2.Content=null; var win=new Window{Width=1920,Height=1080,Content=root}; win.Show(); Dispatcher.UIThread.RunJobs();
     Grid L(int i)=>root.GetVisualDescendants().OfType<CheckBox>().Select(b=>b.Parent).OfType<Grid>().ElementAt(i); string St(int i)=>((TextBlock)L(i).Children[1]).Text??""; TextBlock Wy(int i)=>((DockPanel)((Border)L(i).Children[2]).Child!).Children.OfType<TextBlock>().Single(); string Tip(int i)=>(ToolTip.GetTip(L(i).Children[2]) as TextBlock)?.Text??"";
     for(int i=0;i<6;i++) Console.WriteLine($"-- {dirs[i]}: [{St(i)}] {Wy(i).Text}   (mouse-over: {Tip(i).Replace("\n"," / ")})");
     Ok("update notice, old file only in the mouse-over",St(0)=="Off"&&Wy(0).Text=="Update available: v2. Click to open the author's page."&&Wy(0).TextDecorations!=null&&Tip(0).Contains("Older file"));
@@ -100,7 +100,7 @@ static class P {
     Console.WriteLine($"-- line height {((Control)L(0).Parent!).Bounds.Height}, failed one {((Control)L(2).Parent!).Bounds.Height}");
     win.Content=null; win.Close(); pfi.GetField("_list",F)!.SetValue(null,null); }
   foreach(var (w,h) in new[]{(1920,1080),(2560,1080)}){
-  var c=(Control)((ContentControl)Activator.CreateInstance(asm.GetType("SE2PluginLoader.PluginListScreen")!)!).Content!;
+  var c=(Control)((ContentControl)Activator.CreateInstance(asm.GetType("SE2POVPluginManager.PluginListScreen")!)!).Content!;
   var parent=c.Parent as ContentControl; parent!.Content=null;
 
    var win=new Window{Width=w,Height=h,Content=c}; win.Show(); Dispatcher.UIThread.RunJobs();

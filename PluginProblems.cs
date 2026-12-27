@@ -9,12 +9,12 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Keen.VRage.UI.Screens;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// What went wrong, for the player (user go, 2026-12-25: nobody wants to dig in a log file). A plugin that fails to turn on or
 /// off opens a window by itself: what happened in plain words, the short error, and Copy, which copies everything needed to
-/// find the problem. The loader never sends anything; the player decides who gets the copied text.
+/// find the problem. The manager never sends anything; the player decides who gets the copied text.
 /// </summary>
 internal static class PluginProblems
 {
@@ -30,7 +30,7 @@ internal static class PluginProblems
     /// <summary>Any thread. Writes it to the log and keeps it for the window.</summary>
     public static void Add(string title, string plain, Exception? error = null)
     {
-        PluginLoader.Write($"{title}: PROBLEM. {plain}{(error == null ? "" : " " + error)}");
+        PluginManager.Write($"{title}: PROBLEM. {plain}{(error == null ? "" : " " + error)}");
         lock (Lock)
         {
             var p = new Problem(title, plain, error);
@@ -75,11 +75,11 @@ internal static class PluginProblems
     public static string Report(IReadOnlyCollection<Problem> problems)
     {
         var text = new StringBuilder();
-        text.AppendLine("SE2 Plugin Loader report");
+        text.AppendLine("SE2-POV Plugin Manager report");
         text.AppendLine($"Game version: {typeof(ScreenView).Assembly.GetName().Version}");
-        text.AppendLine($"Loader version: {typeof(PluginProblems).Assembly.GetName().Version}");
+        text.AppendLine($"Plugin Manager version: {typeof(PluginProblems).Assembly.GetName().Version}");
         text.AppendLine($"Date: {DateTime.Now:yyyy-MM-dd HH:mm}");
-        List<PluginLoader.Found> folders = PluginLoader.Scan();
+        List<PluginManager.Found> folders = PluginManager.Scan();
         foreach (Problem p in problems)
         {
             text.AppendLine().AppendLine($"== {p.Title}").AppendLine(Version(folders, p.Title)).AppendLine(p.Plain);
@@ -92,8 +92,8 @@ internal static class PluginProblems
             text.AppendLine($"- {title}, {Version(folders, title)}");
         if (on.Count == 0)
             text.AppendLine("- none");
-        text.AppendLine().AppendLine("Loader log of this run:");
-        foreach (string line in PluginLoader.LogOfThisRun(300))
+        text.AppendLine().AppendLine("Plugin Manager log of this run:");
+        foreach (string line in PluginManager.LogOfThisRun(300))
             text.AppendLine(line);
         return HideUser(text.ToString());
     }
@@ -102,7 +102,7 @@ internal static class PluginProblems
     /// Only GitHub (user 2026-12-25), and only a plain project address: this text comes from a file and gets opened.</summary>
     public static string? IssuesPage(string title)
     {
-        if (PluginLoader.Folder is not { } folder)
+        if (PluginManager.Folder is not { } folder)
             return null;
         try
         {
@@ -112,13 +112,13 @@ internal static class PluginProblems
             Match m = Regex.Match(File.ReadAllText(file).Trim(), @"\Ahttps://github\.com/([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(\.git)?/?\z");
             if (m.Success)
                 return $"https://github.com/{m.Groups[1].Value}/{m.Groups[2].Value}/issues";
-            PluginLoader.Write($"{title}: link.txt is not the address of a GitHub project, not used.");
+            PluginManager.Write($"{title}: link.txt is not the address of a GitHub project, not used.");
         }
-        catch (Exception ex) { PluginLoader.Write($"{title}: link.txt could not be read. {ex.Message}"); }
+        catch (Exception ex) { PluginManager.Write($"{title}: link.txt could not be read. {ex.Message}"); }
         return null;
     }
 
-    private static string Version(List<PluginLoader.Found> folders, string title)
+    private static string Version(List<PluginManager.Found> folders, string title)
     {
         try
         {
@@ -209,7 +209,7 @@ public sealed class PluginProblemScreen : ScreenView
                 foreach (string page in pages)
                     Process.Start(new ProcessStartInfo(page) { UseShellExecute = true });
                 note.Text = "The page is open in your browser. Paste the report there.";
-                PluginLoader.Write($"Problem window: opened {string.Join(", ", pages)}.");
+                PluginManager.Write($"Problem window: opened {string.Join(", ", pages)}.");
             }),
             Button("No", () =>
             {
@@ -241,11 +241,11 @@ public sealed class PluginProblemScreen : ScreenView
             string text = PluginProblems.Report(problems);
             await TopLevel.GetTopLevel(this)!.Clipboard!.SetTextAsync(text);
             Dispatcher.UIThread.Post(() => PluginMenu.Guard("copied", copied));
-            PluginLoader.Write("Problem window: report copied.");
+            PluginManager.Write("Problem window: report copied.");
         }
         catch (Exception ex)
         {
-            PluginLoader.Write("Problem window: copy failed. " + ex);
+            PluginManager.Write("Problem window: copy failed. " + ex);
             Dispatcher.UIThread.Post(() => note.Text = "Copy did not work.");
         }
     }

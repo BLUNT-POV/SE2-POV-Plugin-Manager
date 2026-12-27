@@ -8,13 +8,13 @@ using Keen.VRage.Core.Plugins;
 using Keen.VRage.Core.Project;
 using Keen.VRage.Library.Utils;
 
-namespace SE2PluginLoader;
+namespace SE2POVPluginManager;
 
 /// <summary>
 /// Plugins that bring their own blocks (user go, 2026-12-25; first one: Flora Controller). Such a plugin hands the game a content
-/// pack while the game starts (PluginHost.OnBeforeProjectsLoaded), and the game then keeps it until it is closed. The loader
+/// pack while the game starts (PluginHost.OnBeforeProjectsLoaded), and the game then keeps it until it is closed. The manager
 /// takes that offer over and adds the pack each time a world loads, so it is there only while the plugin is on.
-/// The plugin itself does not change, and works the same without the loader.
+/// The plugin itself does not change, and works the same without the manager.
 /// </summary>
 internal static class PluginPacks
 {
@@ -29,7 +29,7 @@ internal static class PluginPacks
         FieldInfo? field = typeof(PluginHost).GetField("OnBeforeProjectsLoaded", BindingFlags.Instance | BindingFlags.NonPublic);
         if (field == null)
         {
-            PluginLoader.Write($"{title}: blocks can only be added at game start (the game changed).");
+            PluginManager.Write($"{title}: blocks can only be added at game start (the game changed).");
             return;
         }
         if (field.GetValue(host) is not Action<List<VRageProject>> all)
@@ -47,7 +47,7 @@ internal static class PluginPacks
         field.SetValue(host, others);
         lock (Offers)
             Offers[plugin] = (title, own);
-        PluginLoader.Write($"{title}: brings its own blocks, added when a world loads.");
+        PluginManager.Write($"{title}: brings its own blocks, added when a world loads.");
     }
 
     /// <summary>Returns true when the plugin had blocks of its own.</summary>
@@ -72,7 +72,7 @@ internal static class PluginPacks
                 {
                     if (++_tries == 400)   // well over a minute
                     {
-                        PluginLoader.Write("Blocks of plugins can NOT be added: " + ex);
+                        PluginManager.Write("Blocks of plugins can NOT be added: " + ex);
                         StopAsking();
                     }
                 }
@@ -81,7 +81,7 @@ internal static class PluginPacks
         }
         catch (Exception ex)
         {
-            PluginLoader.Write("Blocks of plugins can NOT be added: " + ex);
+            PluginManager.Write("Blocks of plugins can NOT be added: " + ex);
             StopAsking();
         }
     }
@@ -102,7 +102,7 @@ internal static class PluginPacks
         projects.OnProjectPushStarted += Add;
         _projects = projects;
         StopAsking();
-        PluginLoader.Write("Blocks: ready to add them to worlds.");
+        PluginManager.Write("Blocks: ready to add them to worlds.");
         bool late;
         lock (Offers)
             late = Offers.Count > 0;
@@ -136,7 +136,7 @@ internal static class PluginPacks
                 if (info.ResolvedProjects.Contains(pack) || _projects!.LoadedProjects.Contains(pack))
                     continue;
                 info.ResolvedProjects.Add(pack);
-                PluginLoader.Write($"World: blocks of {pack.Data.Name} added.");
+                PluginManager.Write($"World: blocks of {pack.Data.Name} added.");
             }
         }
     });
@@ -153,7 +153,7 @@ internal static class PluginPacks
         if (!loader.WorldDataPreload)
             return () => true;
         var task = loader.UnloadWorldData();
-        PluginLoader.Write("World: prepared content dropped, the next world loads it again.");
+        PluginManager.Write("World: prepared content dropped, the next world loads it again.");
         return () => task.IsCompleted;
     }
 }
