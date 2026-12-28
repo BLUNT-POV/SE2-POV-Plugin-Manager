@@ -1,10 +1,13 @@
 # SE2-POV Plugin Manager
 
-A plugin loader for Space Engineers 2: a prototype plugin (`SE2POVPluginManager.dll`) that turns your other plugins on and off from the main menu,
-without restarting the game.
+A plugin manager for Space Engineers 2. Turn your other plugins on and off from the main menu, without restarting the game, and browse
+the plugins other people have made.
+
+**[#SE2Prototypes: more Space Engineers 2 prototypes on YouTube](https://www.youtube.com/hashtag/se2prototypes)**
 
 - **My plugins**: tick the plugins you want, press **Apply**, and play. Delete the ones you no longer want, and get them back if you change your mind.
-- **Find plugins**: the public [Space Engineers 2 plugin list](https://github.com/BLUNT-POV/SE2-Plugin-List), to search and sort in the game.
+- **Find plugins**: search and sort the public [Space Engineers 2 plugin list](https://github.com/BLUNT-POV/SE2-Plugin-List) in the game. The list is an
+  automatic daily scan of public GitHub projects. It is not curated, and nobody has checked the plugins. You download them from the author's page.
 - **One launch option**: Steam only needs to know the manager. It starts your other plugins.
 - **Clear messages**: every plugin says On, Off or Failed, and why.
 
@@ -94,6 +97,7 @@ When there is a newer version, a yellow text at the top of the window says so. T
 
 ## Known limits
 
+- Turning a plugin on or off needs no restart. Updating a plugin can: the list tells you when.
 - **Plugins that add blocks:** if you save a world while such a plugin is off or deleted, its blocks are gone from that save for good.
 - A plugin may keep parts of itself on until you quit the game. The list tells you when it has no way to stop itself.
 - All plugins share the Harmony that comes with the manager (2.4.3).
