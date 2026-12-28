@@ -38,7 +38,7 @@ internal sealed class PluginFinder
     private static readonly IBrush White = new SolidColorBrush(Colors.White);
     private static readonly IBrush Grey = new SolidColorBrush(Color.FromRgb(170, 178, 188));
     internal static readonly IBrush Yellow = new SolidColorBrush(Color.FromRgb(255, 210, 63));
-    private static readonly IBrush Lit = new SolidColorBrush(Color.FromRgb(48, 54, 64));
+    internal static readonly IBrush Lit = new SolidColorBrush(Color.FromRgb(48, 54, 64));
 
     private readonly StackPanel _wall = PluginListScreen.Lines();
     private readonly Avalonia.Controls.Shapes.Path[] _arrows = new Avalonia.Controls.Shapes.Path[5];
@@ -134,6 +134,21 @@ internal sealed class PluginFinder
         string newest = Regex.Replace(versions[0].Version ?? "", @"\s+", " ").Trim();
         return new News(mine == 0 || newest == "" ? null : newest.Length > 30 ? newest[..30] : newest, found[0].Page!,
             IsOld([(versions[mine].Version, Day(versions[mine].Date))]));
+    }
+
+    /// <summary>This manager's own number (see the project file). The check puts another one here.</summary>
+    internal static Version Mine = typeof(PluginFinder).Assembly.GetName().Version!;
+
+    /// <summary>A newer release of the manager itself, or null (user go, 2026-12-27). By number, so it also works when the list does
+    /// not know the version that is running. Test versions (v1.1-test1) do not count.</summary>
+    internal static (string Version, string Page)? OwnUpdate(List<Entry> list)
+    {
+        Entry? me = list.FirstOrDefault(p => Regex.IsMatch(p.Page!, @"\Ahttps://github\.com/BLUNT-POV/(SE2-POV-Plugin-Manager|SE2-Plugin-Loader)\z", RegexOptions.IgnoreCase));
+        static Version? Number(string? tag) => Regex.Match((tag ?? "").Trim(), @"\Av?(\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?\z") is { Success: true } m
+            ? new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), m.Groups[3].Success ? int.Parse(m.Groups[3].Value) : 0) : null;
+        Version mine = new(Mine.Major, Mine.Minor, Math.Max(0, Mine.Build));
+        var newest = (me?.Versions ?? []).OfType<Release>().Select(v => (Number: Number(v.Version), v.Version)).Where(v => v.Number != null).OrderByDescending(v => v.Number).FirstOrDefault();
+        return newest.Number != null && newest.Number > mine ? (newest.Version!.Trim(), me!.Page!) : null;
     }
 
     /// <summary>The text comes from the internet: only entries with a name and a plain GitHub project address are kept.</summary>

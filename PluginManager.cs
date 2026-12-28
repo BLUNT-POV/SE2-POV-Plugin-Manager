@@ -81,15 +81,48 @@ public class PluginManager : IPlugin, IDisposable
         foreach (string dir in Directory.GetDirectories(Folder, "*", new EnumerationOptions()).Order(StringComparer.OrdinalIgnoreCase))
         {
             string? dll = null;
+            bool manager = false;
             try
             {
-                dll = Directory.GetFiles(dir, "*.dll", inside)
+                string[] files = Directory.GetFiles(dir, "*.dll", inside);
+                manager = files.Any(IsManager);
+                dll = files.Where(f => !IsManager(f))
                     .OrderBy(f => f.Length).ThenBy(f => f, StringComparer.OrdinalIgnoreCase).FirstOrDefault(IsPlugin);
             }
             catch (Exception ex) { Write($"{Path.GetFileName(dir)}: could not be read. {ex.Message}"); }
-            found.Add(new Found(Path.GetFileName(dir), dll));
+            if (dll != null || !manager)   // the manager does not list itself
+                found.Add(new Found(Path.GetFileName(dir), dll));
         }
         return found;
+    }
+
+    /// <summary>This manager or an older one, by its file name now or as Plugin Loader.</summary>
+    private static bool IsManager(string dll) =>
+        Path.GetFileName(dll).ToLowerInvariant() is "se2povpluginmanager.dll" or "se2pluginloader.dll";
+
+    /// <summary>Of a plugin that is ticked twice, an old and a new version, only the newest file starts (user go, 2026-12-27).
+    /// The other one loses its tick, and its line says why.</summary>
+    internal static void OnlyNewest(List<Found> plugins, HashSet<string> ticks)
+    {
+        static string Name(Found p)
+        {
+            try { return AssemblyName.GetAssemblyName(p.Dll!).Name ?? p.Title; }
+            catch (Exception ex) when (ex is BadImageFormatException or IOException or UnauthorizedAccessException) { return p.Title; }
+        }
+        foreach (var same in plugins.Where(p => p.Dll != null && ticks.Contains(p.Title) && !PluginDelete.IsMarked(p))
+            .GroupBy(Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).ToList())
+        {
+            List<Found> newestFirst = same.OrderByDescending(p => File.GetLastWriteTimeUtc(p.Dll!))
+                .ThenByDescending(p => p.Title, StringComparer.OrdinalIgnoreCase).ToList();
+            foreach (Found old in newestFirst.Skip(1))
+            {
+                ticks.Remove(old.Title);
+                PluginSwitch.SetReplaced(old.Title, newestFirst[0].Title);
+                Write($"{old.Title}: not started, {newestFirst[0].Title} is a newer version of it.");
+                try { SaveTicks([(old.Title, false)]); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Write("ticked.txt could not be saved. " + ex.Message); }
+            }
+        }
     }
 
     /// <summary>The ticked plugins, by folder name, one per line.</summary>
@@ -112,11 +145,18 @@ public class PluginManager : IPlugin, IDisposable
     {
         PluginSwitch.Init(host);
         Write($"--- Game start, process {Environment.ProcessId}. {(Folder == null ? "No Plugins folder chosen yet." : Directory.Exists(Folder) ? "Reading " + Folder : "Plugins folder not found: " + Folder)}");
+        try { PluginDelete.Finish(); }
+        catch (Exception ex) { Write("Deleting FAILED: " + ex); }
         HashSet<string> ticks = ReadTicks();
         int started = 0, failed = 0;
-        foreach ((string title, string? dll) in Scan())
+        List<Found> all = Scan();
+        OnlyNewest(all, ticks);
+        foreach (Found p in all)
         {
-            if (!ticks.Contains(title))
+            (string title, string? dll) = p;
+            if (PluginDelete.IsMarked(p))
+                Write($"{title}: deleted, still waiting to go to the Recycle Bin.");
+            else if (!ticks.Contains(title))
                 Write($"{title}: not ticked.");
             else if (dll == null)
                 Write($"{title}: no plugin found in this folder, skipped.");

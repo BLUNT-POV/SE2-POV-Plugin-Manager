@@ -155,6 +155,10 @@ internal static class PluginMenu
         PluginManager.Write("Menu: plugin list opened.");
     }
 
+    /// <summary>UI thread. Turns one plugin off before it is deleted. The check puts its own answer here.</summary>
+    internal static Action<PluginManager.Found, Action> TurnOff = (plugin, done) => Apply([(plugin, false)], done);
+    internal static Action<PluginManager.Found, Action> TurnOn = (plugin, done) => Apply([(plugin, true)], done);
+
     /// <summary>UI thread. Saves the ticks, turns the plugins on and off on the engine thread, and reports back on the UI
     /// thread once the new ones have put their changes in the game (or after 10 seconds).</summary>
     internal static void Apply(List<(PluginManager.Found Plugin, bool On)> wanted, Action done)

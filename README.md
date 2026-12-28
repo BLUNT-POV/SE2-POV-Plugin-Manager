@@ -3,7 +3,7 @@
 A plugin loader for Space Engineers 2: a prototype plugin (`SE2POVPluginManager.dll`) that turns your other plugins on and off from the main menu,
 without restarting the game.
 
-- **My plugins**: tick the plugins you want, press **Apply**, and play.
+- **My plugins**: tick the plugins you want, press **Apply**, and play. Delete the ones you no longer want, and get them back if you change your mind.
 - **Find plugins**: the public [Space Engineers 2 plugin list](https://github.com/BLUNT-POV/SE2-Plugin-List), to search and sort in the game.
 - **One launch option**: Steam only needs to know the manager. It starts your other plugins.
 - **Clear messages**: every plugin says On, Off or Failed, and why.
@@ -22,9 +22,9 @@ viruses and threats before you use it.
 
 ## Try it
 
-**Download:** [SE2-POV-Plugin-Manager_v1.0-test2.zip](https://github.com/BLUNT-POV/SE2-Plugin-Loader/releases/download/v1.0-test2/SE2-POV-Plugin-Manager_v1.0-test2.zip)
+**Download:** [SE2-POV-Plugin-Manager_v1.0.zip](https://github.com/BLUNT-POV/SE2-POV-Plugin-Manager/releases/download/v1.0/SE2-POV-Plugin-Manager_v1.0.zip)
 
-This is a test version. Tell me what you find on the [Issues page](https://github.com/BLUNT-POV/SE2-Plugin-Loader/issues). If a
+Found a problem? Tell me on the [Issues page](https://github.com/BLUNT-POV/SE2-POV-Plugin-Manager/issues). If a
 plugin says **Failed**, click the text, press **Copy** and paste the report there. Everyone can read it: it shows your plugins
 folder and the plugins you have on, but not your Windows user name.
 
@@ -35,29 +35,48 @@ folder and the plugins you have on, but not your Windows user name.
 3. Start the game. In the main menu, press **Plugin Manager** beside Workshop.
 4. Press **Choose folder** and pick the folder where you keep your plugins. It can be any folder, on any drive.
 
-### If you have the test version v1.0-test1
+![The Plugin Manager button beside Workshop in the main menu](images/main-menu.png)
 
-It was called SE2 Plugin Loader. Quit the game, delete `SE2PluginLoader.dll` and put the new files in the same folder. Then change
-the file name in your Steam launch options to `SE2POVPluginManager.dll`. In the same folder, your plugins folder and your ticks are kept.
+### Updating the Plugin Manager
+
+When there is a newer version, a yellow text at the top of the window says so. The test versions v1.0-test1 and v1.0-test2 do not have that text yet.
+
+1. Quit the game.
+2. Unzip the new version and put its files in the folder you already have, over the old ones. Your plugins folder and your ticks are kept.
+3. Only from v1.0-test1, when it was called SE2 Plugin Loader: also delete `SE2PluginLoader.dll`, and change the file name in your Steam
+   launch options to `SE2POVPluginManager.dll`.
 
 ## What it does
 
 ### My plugins
 
-![The My plugins list: three plugins are on, one is off with a yellow text](images/my-plugins.png)
+![The My plugins list: three plugins are on, each with a trash can to delete it](images/my-plugins.png)
 
-- **Add a plugin:** unzip it into its own folder inside your plugins folder, open the window again, tick it and press **Apply**.
+- **Add a plugin:** unzip it into its own folder inside your plugins folder, open the window again, tick its box and press **Apply**.
 - **Turn one off:** untick it and press **Apply**.
+- **Update one:** unzip the new version into its own folder beside the old one. Tick the new one, untick the old one and press **Apply**. If the old one
+  ran since you started the game, quit and start again: Windows keeps the old one loaded until then. After that you can delete the old one.
+  Many plugins keep their settings in their own folder, often as `settings.json`. To keep yours, copy that file from the old folder to the new one first.
+- **Delete one:** click the trash can at the end of its line. The line turns red while the window asks if you are sure. Its whole folder goes to the Recycle Bin, also its settings.
+  Windows keeps a plugin that ran in use until you quit the game. That one is turned off and goes to the Recycle Bin at the next game start.
+  Until then, **Undo** brings it back.
+- **Get one back:** a deleted plugin stays as a grey line at the bottom of the list until you empty the Recycle Bin. **Restore** puts it back with
+  its settings. If it was on when you deleted it, Restore and Undo turn it on again.
 - Your choice is kept for the next game start.
 - The text beside a plugin tells you what you need to know. Hold the mouse over it to read all of it. Underlined text can be clicked.
+
+![The question before a plugin is deleted: its line is red, with an X in its box](images/delete-plugin.png)
 
 | Text | What it means |
 |---|---|
 | **On** / **Off** | The plugin is on or off. |
 | **Failed**, in red | It could not be turned on or off. Click the text to see why. |
 | Turned off. Parts of it may stay on until you quit the game. | The plugin has no way to stop itself. Quit the game to be sure all of it is gone. |
+| **Deleted** | It is in the Recycle Bin, or goes there at the next game start. Click **Restore** or **Undo** to get it back. |
 | It needs a newer version of Harmony | The plugin needs a newer Harmony than this Plugin Manager has. Look for a newer Plugin Manager. |
 | Update available | The plugin list has a newer version. Click to open the author's page. |
+| Quit the game and start it again to use this version. | Another version of this plugin ran since you started the game. Your tick is kept. |
+| Not used: ... is a newer version of it. | The old and the new version were both ticked. Only the newer one starts. |
 | Older file, may not work with the current game version. | Your version is more than 6 months old. |
 
 - **When a plugin fails**, a window tells you what went wrong. **Copy** takes a report with everything the author needs.
@@ -75,7 +94,7 @@ the file name in your Steam launch options to `SE2POVPluginManager.dll`. In the 
 
 ## Known limits
 
-- **Plugins that add blocks:** if you save a world while such a plugin is off, its blocks are gone from that save for good.
+- **Plugins that add blocks:** if you save a world while such a plugin is off or deleted, its blocks are gone from that save for good.
 - A plugin may keep parts of itself on until you quit the game. The list tells you when it has no way to stop itself.
 - All plugins share the Harmony that comes with the manager (2.4.3).
 - The game does not like Harmony, which many plugins use. When you quit, it can start its crash reporter because of that,

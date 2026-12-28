@@ -21,6 +21,8 @@ internal static class PluginSwitch
 
     private static readonly Dictionary<string, Running> On = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> Leftovers = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Waiting = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, string> Replaced = new(StringComparer.OrdinalIgnoreCase);
     private static PluginHost? _host;
 
     public static void Init(PluginHost host)
@@ -70,6 +72,15 @@ internal static class PluginSwitch
     /// (user go, 2026-12-25): the list says it in yellow, no window opens.</summary>
     public static bool MayLinger(string title) { lock (On) return Leftovers.Contains(title); }
 
+    /// <summary>Another version of it ran since the game started. Windows keeps that one loaded, so this one can only start after
+    /// a restart (user go, 2026-12-27). Its tick is kept. Not a failure.</summary>
+    public static bool NeedsRestart(string title) { lock (On) return Waiting.Contains(title); }
+
+    /// <summary>The newer version that was started instead of this one, or null.</summary>
+    public static string? ReplacedBy(string title) { lock (On) return Replaced.GetValueOrDefault(title); }
+
+    public static void SetReplaced(string title, string newer) { lock (On) Replaced[title] = newer; }
+
     public static bool AnyOn { get { lock (On) return On.Count > 0; } }
 
     /// <summary>True when the plugin is on and brings its own blocks.</summary>
@@ -80,6 +91,9 @@ internal static class PluginSwitch
     {
         lock (On)
         {
+            Waiting.Remove(title);
+            if (on)
+                Replaced.Remove(title);
             if (on == On.ContainsKey(title))
                 return true;
             try { return on ? Start(title, dll, gameStart) : Stop(title); }
@@ -95,9 +109,21 @@ internal static class PluginSwitch
     private static bool Start(string title, string dll, bool gameStart)
     {
         string name = AssemblyName.GetAssemblyName(dll).Name!;
-        if (_host!.Plugins.Any(p => p.GetType().Assembly.GetName().Name == name) || On.Values.Any(r => r.Plugin.GetType().Assembly.GetName().Name == name))
+        if (On.FirstOrDefault(r => r.Value.Plugin.GetType().Assembly.GetName().Name == name).Key is { } other)
+        {
+            PluginProblems.Add(title, $"It was not turned on: {other} is the same plugin, and it is on. Untick one of the two and press Apply.");
+            return false;
+        }
+        if (_host!.Plugins.Any(p => p.GetType().Assembly.GetName().Name == name))
         {
             PluginProblems.Add(title, $"It was not turned on: another copy of it ({name}) is already running.");
+            return false;
+        }
+        if (AppDomain.CurrentDomain.GetAssemblies().Any(a => !a.IsDynamic && a.GetName().Name == name && a.Location.Length > 0
+            && !Path.GetFullPath(a.Location).Equals(Path.GetFullPath(dll), StringComparison.OrdinalIgnoreCase)))
+        {
+            Waiting.Add(title);
+            PluginManager.Write($"{title}: another version of it ran since the game started, so it starts with the next game start.");
             return false;
         }
         Assembly assembly = Assembly.LoadFrom(dll);   // the same one again when it ran before

@@ -1,6 +1,9 @@
 using System.Reflection; using System.Runtime.Loader; using Avalonia; using Avalonia.Controls; using Avalonia.Headless; using Avalonia.Media; using Avalonia.VisualTree; using Avalonia.LogicalTree; using Avalonia.Threading; using Avalonia.Interactivity;
 #pragma warning disable
-static class Entry { static void Main(string[] a){ AssemblyLoadContext.Default.Resolving+=(c,n)=>{var f=Path.Combine(P.G,n.Name+".dll"); return File.Exists(f)?c.LoadFromAssemblyPath(Path.GetFullPath(f)):null;}; Go(a[0]); }
+static class Entry { static void Main(string[] a){ AssemblyLoadContext.Default.Resolving+=(c,n)=>{var f=Path.Combine(P.G,n.Name+".dll"); return File.Exists(f)?c.LoadFromAssemblyPath(Path.GetFullPath(f)):null;}; if(a.Length>1&&a[1].StartsWith("update")) Upd(a[0],a[1]=="update2"); else if(a.Length>1&&a[1]=="next") Two(a[0]); else if(a.Length>1) Del(a[0]); else Go(a[0]); }
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Upd(string h,bool second)=>P.Update(h,second);
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Del(string h)=>P.Delete(h);
+ [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Two(string h)=>DeleteCheck.Second(AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(h,"SE2POVPluginManager.dll"))),h);
  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)] static void Go(string h)=>P.Run(h); }
 static class P { 
  public static string G=Environment.GetEnvironmentVariable("SE2_GAME")!; static int bad; static string Real="";
@@ -53,6 +56,8 @@ static class P {
   Ok("entries with a wrong address or no name are left out",N("""{"plugins":[null,{"name":"a","page":"file:///C:/x.exe"},{"name":"b","page":"https://github.com.evil.com/a/b"},{"page":"https://github.com/a/b"},{"name":"ok","page":"https://github.com/a/b"}]}""")==1);
   bool threw=false; try{N("{}");}catch{threw=true;} Ok("a file without a list is refused",threw);
  }
+ public static void Update(string home,bool second){ AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=true}).SetupWithoutStarting(); typeof(Design).GetProperty("IsDesignMode",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public)!.SetValue(null,true); UpdateCheck.Run(AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(home,"SE2POVPluginManager.dll"))),home,Path.GetFullPath(Path.Combine(home,"..","tiny")),Ok,second); Console.WriteLine(bad==0?"ALL PASSED":bad+" FAILED"); }
+ public static void Delete(string home){ AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=true}).SetupWithoutStarting(); typeof(Design).GetProperty("IsDesignMode",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public)!.SetValue(null,true); var asm=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(home,"SE2POVPluginManager.dll"))); asm.GetType("SE2POVPluginManager.PluginFinder")!.GetField("Address",BindingFlags.Static|BindingFlags.NonPublic|BindingFlags.Public)!.SetValue(null,"http://127.0.0.1:9/none"); DeleteCheck.Run(asm,home,Ok,Wait); Console.WriteLine(bad==0?"ALL PASSED":bad+" FAILED"); }
  public static void Run(string home){
   AppBuilder.Configure<App>().UseHeadless(new AvaloniaHeadlessPlatformOptions{UseHeadlessDrawing=true}).SetupWithoutStarting();
   var asm=AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.GetFullPath(Path.Combine(home,"SE2POVPluginManager.dll")));
