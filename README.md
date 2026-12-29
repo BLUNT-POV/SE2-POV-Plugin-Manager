@@ -1,6 +1,6 @@
 # SE2-POV Plugin Manager
 
-A plugin manager for Space Engineers 2. Turn your other plugins on and off from the main menu, without restarting the game, and browse
+A plugin manager for Space Engineers 2. Turn your other plugins on and off from the main menu, without relaunching the game, and browse
 the plugins other people have made.
 
 **[#SE2Prototypes: more Space Engineers 2 prototypes on YouTube](https://www.youtube.com/hashtag/se2prototypes)**
