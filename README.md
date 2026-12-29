@@ -99,7 +99,7 @@ When there is a newer version, a yellow text at the top of the window says so. T
 
 ## Known limits
 
-- Turning a plugin on or off needs no restart. Updating a plugin can: the list tells you when.
+- Turning a plugin on or off needs no relaunch. Updating a plugin can: the list tells you when.
 - **Plugins that add blocks:** if you save a world while such a plugin is off or deleted, its blocks are gone from that save for good.
 - A plugin may keep parts of itself on until you quit the game. The list tells you when it has no way to stop itself.
 - All plugins share the Harmony that comes with the manager (2.4.3).
