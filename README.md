@@ -7,7 +7,7 @@ the plugins other people have made.
 
 **[#SE2Prototypes: more Space Engineers 2 prototypes on YouTube](https://www.youtube.com/hashtag/se2prototypes)**
 
-- **My plugins**: tick the plugins you want, press **Apply**, and play. Delete the ones you no longer want, and get them back if you change your mind.
+- **My plugins**: tick the plugins you want to load, untick the ones you don't, press **Apply**, and play. Delete the ones you no longer need, and get them back if you change your mind.
 - **Find plugins**: search and sort the public [Space Engineers 2 plugin list](https://github.com/BLUNT-POV/SE2-Plugin-List) in the game. The list is an
   automatic daily scan of public GitHub projects. It is not curated, and nobody has checked the plugins. You download them from the author's page.
 - **One launch option**: Steam only needs to know the manager. It starts your other plugins.
