@@ -3,6 +3,8 @@
 A plugin manager for Space Engineers 2. Turn your other plugins on and off from the main menu, without relaunching the game, and browse
 the plugins other people have made.
 
+[![YouTube](https://img.shields.io/badge/-FF0000?style=flat&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=Xfa3sFXapBw) **[Watch the video on YouTube](https://www.youtube.com/watch?v=Xfa3sFXapBw)**
+
 **[#SE2Prototypes: more Space Engineers 2 prototypes on YouTube](https://www.youtube.com/hashtag/se2prototypes)**
 
 - **My plugins**: tick the plugins you want, press **Apply**, and play. Delete the ones you no longer want, and get them back if you change your mind.
