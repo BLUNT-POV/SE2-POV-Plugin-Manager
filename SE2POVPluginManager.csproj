@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <!-- Raise this with every release, to the number in its GitHub tag: the update text at the top of the window compares the two. -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <!-- Only the manager itself: Checker\ and Mods\ here belong to the step 0a test. -->
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
