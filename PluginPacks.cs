@@ -133,6 +133,10 @@ internal static class PluginPacks
                     error ?? new InvalidOperationException("the plugin gave no block; its own log may say why"));
             foreach (VRageProject pack in packs)
             {
+                // An older world can name this pack as a mod it needs (Flora before v1.0). The game would look for it in its own
+                // folders, not find it and refuse the world. We bring it here, so the game must not look for it (user go, 2027-01-02).
+                if (info.RequiredProjects.Remove(pack.Data.ProjectID))
+                    PluginManager.Write($"World: asks for {pack.Data.Name}, {title} brings it.");
                 if (info.ResolvedProjects.Contains(pack) || _projects!.LoadedProjects.Contains(pack))
                     continue;
                 info.ResolvedProjects.Add(pack);
